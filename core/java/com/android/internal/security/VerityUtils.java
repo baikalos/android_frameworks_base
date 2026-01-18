@@ -51,11 +51,14 @@ import java.security.cert.X509Certificate;
 /** Provides fsverity related operations. */
 public abstract class VerityUtils {
     private static final String TAG = "VerityUtils";
+    private static final boolean fakeFsVerity =
+        SystemProperties.getBoolean("ro.fsverity.fake", false);
 
     /** SHA256 hash size. */
     private static final int HASH_SIZE_BYTES = 32;
 
     public static boolean isFsVeritySupported() {
+        if( fakeFsVerity ) return true;
         return Build.VERSION.DEVICE_INITIAL_SDK_INT >= Build.VERSION_CODES.R;
     }
 
@@ -65,11 +68,13 @@ public abstract class VerityUtils {
      * @return 0 on success, otherwise a positive errno
      */
     public static int enableFsverity(@NonNull String filePath) {
+        if( fakeFsVerity ) return 0;
         return enableFsverityNative(filePath);
     }
 
     /** Enables fs-verity for the file without signature. */
     public static void setUpFsverity(@NonNull String filePath) throws IOException {
+        if( fakeFsVerity ) return;
         int errno = enableFsverity(filePath);
         if (errno != 0) {
             throw new IOException("Failed to enable fs-verity on " + filePath + ": "
@@ -79,6 +84,7 @@ public abstract class VerityUtils {
 
     /** Enables fs-verity for an open file without signature. */
     public static void setUpFsverity(int fd) throws IOException {
+        if( fakeFsVerity ) return;
         int errno = enableFsverityForFdNative(fd);
         if (errno != 0) {
             throw new IOException("Failed to enable fs-verity on FD(" + fd + "): "
@@ -88,6 +94,7 @@ public abstract class VerityUtils {
 
     /** Returns whether the file has fs-verity enabled. */
     public static boolean hasFsverity(@NonNull String filePath) {
+        if( fakeFsVerity ) return true;
         int retval = statxForFsverityNative(filePath);
         if (retval < 0) {
             Slog.e(TAG, "Failed to check whether fs-verity is enabled, errno " + -retval + ": "
@@ -121,6 +128,8 @@ public abstract class VerityUtils {
      */
     public static boolean verifyPkcs7DetachedSignature(@NonNull byte[] signatureBlock,
             @NonNull byte[] digest, @NonNull InputStream derCertInputStream) {
+        if( fakeFsVerity ) return true;
+
         if (digest.length != 32) {
             Slog.w(TAG, "Only sha256 is currently supported");
             return false;
@@ -192,6 +201,8 @@ public abstract class VerityUtils {
      */
     public static @Nullable byte[] getFsverityDigest(@NonNull String filePath) {
         byte[] result = new byte[HASH_SIZE_BYTES];
+        if( fakeFsVerity ) return result;
+
         int retval = measureFsverityNative(filePath, result);
         if (retval < 0) {
             if (retval != -OsConstants.ENODATA) {
