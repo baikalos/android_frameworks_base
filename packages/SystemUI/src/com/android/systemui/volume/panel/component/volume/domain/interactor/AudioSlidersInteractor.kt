@@ -137,8 +137,8 @@ constructor(
     }
 
     private fun MutableList<SliderType>.addAppVolume(appVolume: AppVolume) {
-        if (appVolume.isActive) {
+        //if (appVolume.isActive) {
             add(SliderType.AppVolume(appVolume.packageName))
-        }
+        //}
     }
 }
