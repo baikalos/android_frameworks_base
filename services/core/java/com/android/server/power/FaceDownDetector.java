@@ -74,7 +74,7 @@ public class FaceDownDetector implements SensorEventListener {
     static final String KEY_FEATURE_ENABLED = "enable_flip_to_screen_off";
 
     /** Default value in absence of {@link DeviceConfig} override. */
-    private static final boolean DEFAULT_FEATURE_ENABLED = true;
+    private static final boolean DEFAULT_FEATURE_ENABLED = false;
 
     private boolean mIsEnabled;
     // Defaults to true, we only want to disable if this is specifically requested.
