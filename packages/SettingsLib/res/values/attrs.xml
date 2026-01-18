@@ -59,4 +59,10 @@
         </attr>
     </declare-styleable>
 
+    <declare-styleable name="DeviceConfigSwitchPreference">
+        <attr name="deviceConfigNamespace" format="string" />
+        <attr name="deviceConfigKey" format="string" />
+        <attr name="deviceConfigDefaultValue" format="boolean" />
+    </declare-styleable>
+
 </resources>

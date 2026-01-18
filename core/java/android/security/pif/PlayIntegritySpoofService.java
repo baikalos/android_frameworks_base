@@ -612,6 +612,7 @@ public final class PlayIntegritySpoofService {
             putPropIfPresent(props, "ro.build.version.security_patch", securityPatch);
             putPropIfPresent(props, "ro.vendor.build.security_patch", securityPatch);
             putPropIfPresent(props, "ro.system.build.security_patch", securityPatch);
+            putPropIfPresent(props, "ro.product.build.security_patch", securityPatch);
         }
 
         if (props.isEmpty()) return;
@@ -671,7 +672,7 @@ public final class PlayIntegritySpoofService {
     private static native boolean nativeSpoofProperties(
             String[] keys, String[] values, boolean debug);
 
-    public void spoofSignature() {
+    public void spoofSignature(String processName) {
         if (!mSpoofSignature || mSignatureSpoofed) return;
 
         Signature spoofedSignature = new Signature(Base64.decode(ROM_SIGNATURE_DATA, Base64.DEFAULT));
